@@ -1,0 +1,135 @@
+/* ------------------------------------------------------------------
+   Figure lightbox: enlarged preview over a blurred page.
+   Pairs with lightbox.js. No dependencies.
+   ------------------------------------------------------------------ */
+
+/* Thumbnails: signal that they can be enlarged */
+.academic-projects .academic-project-media img {
+  cursor: zoom-in;
+}
+.academic-projects .academic-project-media img:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* Overlay (blurs and dims the page behind it) */
+.lb-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(14px, 4vw, 48px);
+  background: rgba(8, 12, 20, 0.88);              /* fallback if blur is unsupported */
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .lb-overlay {
+    background: rgba(8, 12, 20, 0.55);
+    -webkit-backdrop-filter: blur(14px) saturate(1.1);
+    backdrop-filter: blur(14px) saturate(1.1);
+  }
+}
+.lb-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.25s ease;
+}
+
+/* Figure + caption */
+.lb-figure {
+  margin: 0;
+  max-width: min(96vw, 1700px);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  transform: scale(0.96);
+  transition: transform 0.25s ease;
+}
+.lb-overlay.is-open .lb-figure {
+  transform: scale(1);
+}
+.lb-img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 150px);
+  max-height: calc(100dvh - 150px);
+  object-fit: contain;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+  cursor: zoom-out;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.lb-caption {
+  max-width: 100%;
+  color: #f1f4f9;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  text-align: center;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+}
+.lb-count {
+  opacity: 0.65;
+  margin-left: 0.6em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Buttons */
+.lb-btn {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  background: rgba(20, 26, 38, 0.55);
+  color: #fff;
+  font: inherit;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.lb-btn:hover {
+  background: rgba(20, 26, 38, 0.85);
+}
+.lb-btn:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.lb-close { top: clamp(10px, 2.5vw, 24px); right: clamp(10px, 2.5vw, 24px); }
+.lb-prev  { left: clamp(8px, 2vw, 24px);  top: 50%; transform: translateY(-50%); }
+.lb-next  { right: clamp(8px, 2vw, 24px); top: 50%; transform: translateY(-50%); }
+.lb-prev:hover, .lb-next:hover { transform: translateY(-50%) scale(1.06); }
+.lb-overlay.is-single .lb-prev,
+.lb-overlay.is-single .lb-next,
+.lb-overlay.is-single .lb-count { display: none; }
+
+/* leave room beside the figure for the arrows on wider screens */
+@media (min-width: 641px) {
+  .lb-overlay { padding-left: clamp(64px, 6vw, 96px); padding-right: clamp(64px, 6vw, 96px); }
+}
+
+@media (max-width: 640px) {
+  .lb-btn { width: 40px; height: 40px; font-size: 22px; }
+  .lb-prev, .lb-next { top: auto; bottom: 14px; transform: none; }
+  .lb-prev { left: calc(50% - 52px); }
+  .lb-next { right: calc(50% - 52px); }
+  .lb-prev:hover, .lb-next:hover { transform: scale(1.06); }
+  .lb-img { max-height: calc(100vh - 190px); max-height: calc(100dvh - 190px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lb-overlay, .lb-figure, .lb-btn { transition: none; }
+}
